@@ -191,20 +191,23 @@ global-news-globe/
 {
   "sources": [
     {
-      "domain": "bbc.com",
+      "domain": "example-publisher.com",
       "enabled": true,
       "region": "GLOBAL",
-      "rss_enabled": true,
-      "rss_url": null,
-      "source_type": "INDEPENDENT",
-      "publisher_group": "BBC",
-      "syndication_group": null
+      "rss_url": "https://example-publisher.com/feed.xml",
+      "source_class": "INDEPENDENT",
+      "ownership_group": "example-ownership-group",
+      "syndication_group": null,
+      "classification_note": "Illustrative schema entry only",
+      "reviewed_at": "2026-12-18"
     }
   ]
 }
 ```
 
-Τα πεδία `publisher_group` και `syndication_group` είναι προτεινόμενη επέκταση της αρχικής αναφοράς. Είναι αναγκαία για να μην υπολογίζονται ως ανεξάρτητες πηγές διαφορετικά domains που ανήκουν στον ίδιο εκδότη ή αναδημοσιεύουν το ίδιο πρακτορείο. Το schema των source types πρέπει να εγκριθεί στο `DECISIONS.md`.
+Το schema είναι DECIDED D-04. Επιτρεπτές τιμές `source_class`: `INDEPENDENT`, `STATE_MEDIA`, `WIRE`, `UNKNOWN`. Τα πεδία `ownership_group` και `syndication_group` μειώνουν τον κίνδυνο καταμέτρησης domains της ίδιας ιδιοκτησίας ή του ίδιου πρακτορείου ως ανεξάρτητες πηγές.
+
+Το παράδειγμα domain/feed είναι illustrative μόνο. Το final source whitelist, τα RSS endpoints και οι ownership/syndication relationships παραμένουν OPEN υπό D-02.
 
 ### 4.2 Raw article
 
@@ -418,28 +421,41 @@ class LLMProvider(Protocol):
 
 ### Run-level
 - Total, enriched, rejected and failed-batch counters reconcile.
-- Configured failure ratio threshold applied (initial proposal 20%, pending approval).
+- Configured failure ratio threshold remains undecided; 20% is documented only as a PROVISIONAL candidate.
 - If threshold is exceeded, run marked degraded/failed and manifest not advanced.
+
+Το 20% είναι ΜΟΝΟ PROVISIONAL candidate. Δεν ισχύει ως approved production threshold μέχρι fixture/run evidence και owner approval.
+
+## 7.1 Retention and publication semantics
+
+- Τα canonical `data/daily/*.json` κρατούνται για τις τελευταίες 30 ημερολογιακές ημέρες UTC.
+- Το `event_registry.json` κρατά compact event metadata και IDs πέρα από το 30ήμερο χωρίς ολόκληρα άρθρα.
+- Τα 7d/30d windows και το manifest είναι derived και ανακατασκευάζονται από τα retained daily files.
+- Η διαγραφή παλιών registry entries δεν απαιτείται στο v1· παλιές εγγραφές μπορούν να μπουν σε `inactive`.
 
 ## 8. Importance and reliability calculation
 
-Η αρχική αναφορά ορίζει τα χαρακτηριστικά εισόδου για importance, όχι τελικό τύπο ή βάρη. Ορίζει επίσης reliability states, αλλά όχι πλήρες precedence/threshold ruleset.
+Η θέση υπολογισμού είναι DECIDED D-10: το Python υπολογίζει importance/reliability κατά τη δημιουργία των rolling windows/public bundle και ο browser καταναλώνει έτοιμες τιμές.
 
-**Καμία αυθαίρετη συνάρτηση δεν προστίθεται εδώ.** Πριν από implementation του scoring πρέπει να εγκριθούν:
+Τα D-05/D-06 παραμένουν PROVISIONAL. Η αρχική αναφορά ορίζει τα χαρακτηριστικά εισόδου, αλλά το τελικό τύπο, οι βάρη και το precedence ruleset απομένουν candidate-only μέχρι fixture validation και ρητή έγκριση.
+
+Πριν από implementation του scoring πρέπει να εγκριθούν:
 
 - Independence grouping (publisher ownership, wire/syndication origin).
 - Weighting of independent sources, distinct domains, geographic diversity and trend.
 - Scale/normalization of score.
 - Thresholds and precedence for `CONFIRMED`, `SINGLE_SOURCE`, `STATE_MEDIA`, `LOW_COVERAGE`.
 
-Προτεινόμενη αρχιτεκτονική είναι να υπολογίζονται στο Python pipeline κατά τη δημιουργία των windows, ώστε κάθε client να βλέπει ίδια αποτελέσματα. Η αρχική αναφορά αναφέρει υπολογισμό στην web εφαρμογή· η μεταφορά στο pipeline είναι σχεδιαστική βελτίωση που χρειάζεται έγκριση.
+Η πρωταρχική importance έκφραση και reliability precedence στο D-05/D-06 χρησιμοποιούνται μόνο ως πρώτα υποθέμενα candidates. Δεν θεωρούνται approved μέχρι να περάσουν τα απαιτούμενα fixture tests.
 
 ## 9. Geographic data policy
 
-- Κλείδωμα έκδοσης Natural Earth GeoJSON.
+- DECIDED D-08: χρησιμοποιείται Natural Earth `Admin 0 – Countries`, έκδοση `5.1.1`, scale `110m`.
 - Mapping από event country codes σε GeoJSON feature IDs.
-- Ειδικές οντότητες `EU` και `INT` δεν αντιστοιχούν σε country polygons.
-- `XK` και disputed territories απαιτούν εγκεκριμένη πολιτική mapping.
+- DECIDED D-09: οι ειδικές οντότητες `EU` και `INT` δεν αντιστοιχούν σε country polygons.
+- DECIDED D-09: το `XK` είναι Kosovo alias μόνο όταν υπάρχει matching feature στο pinned dataset· αλλιώς μένει unmapped/special entity χωρίς αυθαίρετο polygon.
+- Territories ακολουθούν τα features/codes του pinned dataset. Δεν γίνεται χειροκίνητη αλλαγή συνόρων ανά event.
+- DECIDED D-14: χωρίς WebGL εφαρμόζεται list-first country search/selection fallback. Δεν υλοποιείται δεύτερος πλήρης 2D map engine στο MVP.
 - Σε event με 2–4 χώρες δημιουργούνται arcs από `primary_country` προς τις άλλες.
 - Σε event με >4 χώρες δεν δημιουργούνται arcs.
 - `GLOBAL` δεν προσπαθεί να δημιουργήσει fictitious country polygon.
@@ -450,6 +466,8 @@ class LLMProvider(Protocol):
 - GitHub `GITHUB_TOKEN` με ελάχιστα permissions.
 - Καμία API κλήση από browser προς LLM.
 - Κανένα secret σε committed config, logs, fixture ή frontend bundle.
+- D-13: μέχρι account quota verification και explicit approval δεν γίνεται paid LLM usage. Εφαρμόζονται configurable limits σε articles/run, batches, output tokens και retries.
+- Σε quota/cost failure σταματά το AI stage, τα raw inputs διατηρούνται και δεν δημοσιεύεται invalid/partial window.
 - Τα article titles/RSS descriptions θεωρούνται untrusted input. Το LLM prompt πρέπει να τα αντιμετωπίζει αποκλειστικά ως δεδομένα και όχι ως οδηγίες.
 - Τα RSS descriptions/titles αποθηκεύονται και παρουσιάζονται σύμφωνα με terms και copyright constraints· δεν γίνεται full-article republication.
 
@@ -493,8 +511,8 @@ npm run build --prefix web
 
 - `ci.yml`: on push/pull request, run Python tests/lint and frontend tests/build.
 - `daily_pipeline.yml`: schedule once per 24h and `workflow_dispatch`; run pipeline; validate; update files; build public data; deploy Pages in same workflow.
-- Scheduled run should be scheduled away from the top of the hour to reduce delay risk.
-- Cron timezone/UTC policy must be recorded explicitly.
+- Scheduled run maintains 24-hour cadence. The exact cron expression and UTC execution time remain OPEN until Phase 8 and must remain configurable.
+- When the schedule is set in Phase 8, it should avoid peak-hour congestion where practical, but no exact time is approved yet.
 - If the repository is public and remains inactive for long periods, monitor scheduled-workflow enabled status.
 - Do not depend on a push performed using `GITHUB_TOKEN` to start another workflow.
 
@@ -520,8 +538,9 @@ npm run build --prefix web
 - **Derived artifacts:** 7d/30d windows and manifest.
 - **LLM:** adapter interface; exact provider/model is a blocking decision.
 - **Frontend:** vanilla JS ES modules + Globe.gl + Vite static build.
-- **Country data:** pinned Natural Earth GeoJSON; contested-border policy pending.
-- **Scoring:** deterministic but formula/thresholds pending approval.
+- **Country data:** pinned Natural Earth GeoJSON 5.1.1 / 110m with DECIDED D-09 mapping and D-14 list-first fallback.
+- **Scoring:** deterministic Python calculation under D-10; formula/thresholds D-05/D-06 remain PROVISIONAL.
+- **Repository:** public under D-11; one-workflow Pages deployment under D-12.
 - **Deployment:** GitHub Actions and GitHub Pages; scheduled workflow must include Pages deploy step or an explicitly approved alternate flow.
 - **Implementation state:** not started.
 
@@ -538,6 +557,12 @@ npm run build --prefix web
   "frontend": ["vanilla-js-es-modules", "vite", "globe.gl", "vitest"],
   "tests": ["pytest", "vitest"],
   "llm_provider": "pending_benchmark",
+  "source_whitelist": "open",
+  "gdelt_limits": "live_test_required",
+  "scoring": "provisional",
+  "llm_quota": "open",
+  "cron_utc": "open_until_phase_8",
+  "pipeline_failure_threshold": "provisional_20_percent",
   "storage": "git_json_files",
   "hosting": "github_pages",
   "implementation_started": false

@@ -26,6 +26,10 @@ No accounts/auth, user profiles, server backend, external DB, notifications, pay
 
 Reliability indicators represent source coverage/cross-checking, not objective truth. `FACT`, `CLAIM` and `OPINION` must remain distinct. The country of a publisher is not the same as the country involved in the event.
 
+D-07 retention, D-08/D-09 country mapping, D-10 Python scoring location, D-11 public repository, D-12 same-workflow deployment and D-14 list-first fallback are DECIDED baseline.
+
+The provider/model, final source whitelist, GDELT live limits, D-05/D-06 scoring rules and D-13 quota/cost ceiling remain unresolved until their registered criteria are satisfied.
+
 ## Current status
 
 Documentation only. No implementation has started. Read `MEMORY.md` and `docs/DECISIONS.md` before planning any code.

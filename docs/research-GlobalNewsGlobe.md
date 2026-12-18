@@ -98,9 +98,11 @@
 
 Η Natural Earth διαθέτει country boundary datasets με κωδικούς χωρών και ξεχωριστά map units. Η τρέχουσα σελίδα λήψεων που ελέγχθηκε εμφανίζει έκδοση 5.1.1 και επισημαίνει ότι οι προεπιλεγμένες οριοθετήσεις ακολουθούν de facto έλεγχο εδάφους.
 
-Πηγή: [Natural Earth — Admin 0 Countries](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/).
+Πηγή για το DECIDED 110m dataset: [Natural Earth — 110m Cultural Vectors](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/).
 
-**Σχεδιαστική συνέπεια:** πρέπει να καρφιτσωθεί συγκεκριμένη έκδοση GeoJSON στο repository και να καταγραφεί η πολιτική απεικόνισης αμφισβητούμενων περιοχών. Δεν επιτρέπεται να υποτεθεί ότι κάθε event country code αντιστοιχεί σε πολύγωνο.
+**Εγκεκριμένη απόφαση:** το MVP pin-arει Natural Earth `Admin 0 – Countries`, έκδοση `5.1.1`, scale `110m`. Η πολιτική D-09 χρησιμοποιεί το default de-facto representation του pinned dataset, με ειδικό Kosovo alias όπου υπάρχει αντίστοιχο feature και χωρίς αυθαίρετα polygons για unmapped entities/EU/INT.
+
+**Σχεδιαστική συνέπεια:** το dataset και η mapping policy πρέπει να εμφανίζονται στα fixtures/repository. Η διαθεσιμότητα country polygon δεν προσδιορίζεται με πρόχειρη υπόθεση από το event country code.
 
 ## 4. Συμπεράσματα για το MVP
 
@@ -119,11 +121,12 @@
 | LLM provider/model | Δεν έχει γίνει benchmark ούτε account-level quota check | Πριν από Phase 1 |
 | GDELT query limits | Το αρχικό όριο URL και τα max records δεν έχουν πειραματικά επιβεβαιωθεί | Phase 1 |
 | Whitelist | Δεν έχει δοθεί τελικός κατάλογος domains/RSS URLs | Πριν από ολοκλήρωση Phase 2 |
-| Source independence | Δεν υπάρχει πλήρες ownership/syndication registry | Πριν από reliability scoring |
-| Importance formula | Η αναφορά ορίζει μεταβλητές, όχι βάρη/κλίμακα | Πριν από UI scoring |
-| Geo policy | Δεν υπάρχει πλήρης πολιτική για contested areas, EU, INT, XK | Πριν από globe acceptance |
-| Repo visibility | Επηρεάζει τις δωρεάν δυνατότητες hosting και την έκθεση των αποθηκευμένων δεδομένων | Πριν από deployment |
-| Retention | «Τουλάχιστον 30 ημέρες» και «μέγιστη διατήρηση 30 ημέρες αρχικά» χρειάζονται ακριβή ορισμό | Πριν από storage phase |
+| Source independence | Το D-04 schema είναι DECIDED, αλλά το D-02 registry/relationships παραμένουν OPEN | Πριν από reliability scoring |
+| Importance formula | Το D-05 είναι PROVISIONAL και απαιτεί approved fixtures | Πριν από UI scoring |
+| Reliability precedence | Το D-06 είναι PROVISIONAL και απαιτεί approved fixtures | Πριν από UI scoring |
+| LLM quota/cost | Η account-level επιβεβαίωση του free/paid limit είναι OPEN | Πριν από live production run |
+| Pipeline failure threshold | Το 20% είναι PROVISIONAL candidate μόνο | Μετά από πραγματικά pipeline evidence |
+| Cron/UTC schedule | Το exact cron/execution time είναι OPEN | Phase 8 |
 
 ## 6. Πηγές
 

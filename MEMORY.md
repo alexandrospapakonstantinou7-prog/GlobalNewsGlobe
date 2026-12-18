@@ -35,7 +35,11 @@
 
 ## Blocking/open decisions
 
-See `docs/DECISIONS.md`. Main blockers: LLM provider/model, source independence registry, importance formula, reliability precedence, retention policy, country boundary policy, repository visibility and deployment flow.
+See `docs/DECISIONS.md`.
+
+- DECIDED: D-04 source schema, D-07 retention, D-08/D-09 geo policy, D-10 scoring location, D-11 public repository, D-12 Pages publish flow and D-14 fallback.
+- PROVISIONAL: D-05 importance formula, D-06 reliability precedence, pipeline failure threshold 20%.
+- OPEN/BLOCKING: D-01 provider/model, D-02 source whitelist/relationships, D-03 GDELT live limits, D-13 quota/cost ceiling and exact Phase 8 cron/UTC schedule.
 
 ## Implementation progress
 

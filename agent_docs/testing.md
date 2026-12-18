@@ -8,6 +8,12 @@
 4. Resilience: timeout, rate limit, invalid JSON, partial batch failure, invalid enrichment, interrupted storage and rejected publication.
 5. Quality evaluation: fixed 30–50 item ground-truth dataset; primary-country target ≥90%, category target ≥85%.
 
+Additional decision-gated layers:
+- 30 UTC-day daily retention fixtures and compact event-registry retention under D-07.
+- Source ownership/syndication fixtures under DECIDED D-04; final whitelist remains D-02 OPEN.
+- Natural Earth 5.1.1 / 110m mapping fixtures for XK, EU, INT, territories and unmapped codes under D-08/D-09.
+- D-05/D-06 formula/status fixtures remain PROVISIONAL until owner approval.
+
 ## Frontend test layers
 
 1. Unit: manifest parsing, data transforms, filters, country-code mapping, event arc rules.

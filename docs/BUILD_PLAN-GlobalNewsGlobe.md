@@ -27,6 +27,8 @@
 - README και οδηγίες setup.
 - Επιλογή LLM provider/model μετά από benchmark 30–50 άρθρων ή καταγραφή ρητής απόφασης να παραμείνει προσωρινά mock-only.
 - Εγκεκριμένες αποφάσεις από `docs/DECISIONS.md`.
+- D-04/D-07/D-08/D-09/D-10/D-11/D-12/D-14 χρησιμοποιούνται ως βασικό approved baseline.
+- D-01/D-02/D-03/D-05/D-06/D-13 και οι καθηλωμένες candidate επιλογές 20%/cron διατηρούν ακριβώς το status του decision register.
 
 **Αρχεία που πιθανότατα αγγίζει:** `.github/workflows/ci.yml`, `pyproject.toml`, `web/package.json`, `web/vite.config.js`, `.gitignore`, `config/`, `schema/`, `README.md`.
 
@@ -37,6 +39,7 @@
 - Δεν υπάρχουν πραγματικά API keys.
 - Οι enums/required fields των schema συμφωνούν με το PRD.
 - Τα blocking decisions έχουν status `approved` ή παραμένουν ρητά blocking χωρίς να αρχίσει το επόμενο phase.
+- Δεν θεωρούνται DECIDED οι candidate τιμές D-05/D-06, το 20% failure threshold ή οποιοδήποτε cron/UTC schedule.
 
 **Verification:** `python -m pytest -q`, `ruff check .`, `ruff format --check .`, `npm ci --prefix web`, `npm test --prefix web`, `npm run lint --prefix web`, `npm run build --prefix web`.
 
@@ -55,6 +58,7 @@
 - Δημιουργείται deterministic `article_id`.
 - Duplicate URLs συμπτύσσονται.
 - LLM output περνά από validation.
+- Μπορεί να χρησιμοποιηθεί deterministic mock LLM ενώ D-01/D-13 παραμένουν unresolved.
 - Raw fields παραμένουν αμετάβλητα.
 - Daily JSON έχει `run`, `articles`, `enrichment`.
 - Η web list διαβάζει το παραγόμενο JSON και εμφανίζει τίτλο, domain, δημοσίευση, gist/category και source link.
@@ -76,6 +80,7 @@
 - Disabled/unknown domains δεν περνούν στο canonical dataset.
 - Query splitter δεν υπερβαίνει το configurable encoded URL limit.
 - Η γεωγραφική κατανομή δημιουργεί διακριτά query groups.
+- Το final whitelist και οι ownership/syndication relationships ακολουθούν αποκλειστικά D-02/D-04 και δεν επινοούνται.
 - Τα RSS descriptions εμπλουτίζουν μόνο matching GDELT articles.
 - RSS-only records δεν δημιουργούν νέα article entities.
 - Timeout/rate-limit failures έχουν bounded retries και logged outcome.
@@ -100,6 +105,7 @@
 - `evidence` είναι ακριβές substring του input.
 - Όλα τα enums και nullable fields ελέγχονται.
 - Ground truth 30–50 items πετυχαίνει ≥90% primary-country accuracy και ≥85% category accuracy.
+- Το benchmark χρησιμοποιεί approved ground-truth flow και δεν επιτρέπει paid fallback σύμφωνα με D-13.
 - Καταγράφονται token usage και model/provider metadata χωρίς secrets.
 
 **Verification:** pytest για schema/edge cases/retries, benchmark report στο ίδιο ground-truth set, manual review τυχαίων outputs.
@@ -139,8 +145,9 @@
 - Daily files ακολουθούν schema και naming convention `YYYY-MM-DD.json`.
 - Το registry και το αντίστοιχο daily file δημοσιεύονται συνεκτικά.
 - Τα 7d/30d windows ανακατασκευάζονται μόνο από daily canonical files.
+- Τα canonical daily αρχεία περιορίζονται στις τελευταίες 30 ημερολογιακές ημέρες UTC· το compact event registry διατηρεί IDs/metadata πέρα από το 30ήμερο.
 - Manifest δείχνει τα σωστά window paths και last successful update.
-- Failure threshold (αρχική πρόταση 20%) χαρακτηρίζει run ως degraded/failed και δεν προωθεί manifest.
+- Failure threshold: το 20% παραμένει ΜΟΝΟ PROVISIONAL candidate και δεν αποτελεί production acceptance rule. Δεν προωθείται manifest για invalid/failed run σύμφωνα με το validation gate, χωρίς σκληρό 20% threshold πριν υπάρξουν pipeline evidence και owner approval.
 - Temporary files δεν εκτίθενται ως τελικά artifacts.
 - Rerun της ίδιας ημέρας είναι idempotent.
 
@@ -186,6 +193,7 @@
 - Events >4 χωρών δεν εμφανίζουν arcs.
 - EU/INT/GLOBAL και unmapped codes δεν σπάνε rendering και ακολουθούν approved geo policy.
 - Υπάρχει λειτουργική list-first/low-capability fallback όταν WebGL δεν είναι διαθέσιμο.
+- Το public bundle χρησιμοποιεί pinned Natural Earth 5.1.1 / 110m και το D-09 mapping policy για XK/EU/INT/territories.
 
 **Verification:** unit tests για GeoJSON/code mapping και arc rules, manual desktop interaction, WebGL-off/manual fallback και mobile inspection.
 
@@ -201,13 +209,14 @@
 
 **Acceptance criteria:**
 - `workflow_dispatch` εκτελεί το pipeline με test/limited mode.
-- Daily schedule εκτελείται σε ώρα εκτός ακριβούς ώρας αιχμής.
+- Daily schedule διατηρεί 24ωρη update cadence. Η exact UTC ώρα και cron expression είναι OPEN μέχρι Phase 8 και δεν επιλέγονται τώρα.
 - GITHUB_TOKEN permissions είναι least privilege.
 - Pages deployment γίνεται στο ίδιο run ή με εγκεκριμένο reliable mechanism.
 - Logs δεν περιέχουν secrets.
 - Last updated/data freshness στο frontend συμφωνεί με το τελευταίο successful run.
 - Failure run δεν αντικαθιστά το τελευταίο καλό manifest/window.
-- Επαληθεύονται public/private repository και free-plan constraints πριν ενεργοποιηθεί production schedule.
+- Το public repository και GitHub Pages είναι DECIDED D-11. Δεν εμφανίζονται secrets ή μη δημοσιεύσιμο περιεχόμενο στο repository ή στο public bundle.
+- Η D-13 quota/cost ceiling επιβεβαιώνεται στον πραγματικό account και δεν ενεργοποιείται paid fallback. Η schedule δεν δημοσιεύει partial/invalid data σε quota failure.
 
 **Verification:** full test/lint/build suite, GitHub `workflow_dispatch`, δοκιμή αποτυχίας, έλεγχος deployed pages και network tab για secrets.
 

@@ -121,7 +121,9 @@
 
 ### FR-01 — Source whitelist
 
-Κάθε ενεργή πηγή στο `config/sources.json` πρέπει να έχει domain, enabled flag, region, RSS flag και source classification. Άρθρα από domain εκτός ενεργού whitelist απορρίπτονται από το canonical dataset.
+Κάθε ενεργή πηγή στο `config/sources.json` πρέπει να έχει `domain`, `enabled`, `source_class`, `region`, `rss_url`, `ownership_group`, `syndication_group`, `classification_note` και `reviewed_at`. Επιτρεπτές τιμές `source_class`: `INDEPENDENT`, `STATE_MEDIA`, `WIRE`, `UNKNOWN`. Άρθρα από domain εκτός του final approved whitelist απορρίπτονται από το canonical dataset.
+
+Το final whitelist, τα RSS endpoints και οι ownership/syndication relationships παραμένουν OPEN υπό D-02. Δεν επιτρέπεται η επινόησή τους από τον agent.
 
 **Acceptance:** fixture με ενεργό, απενεργοποιημένο και άγνωστο domain παράγει ακριβώς τις αναμενόμενες εγγραφές. Η αλλαγή του JSON config αλλάζει τη συλλογή χωρίς τροποποίηση κώδικα.
 
@@ -171,7 +173,9 @@ File, article και run-level validation είναι ανεξάρτητα. Μι�
 
 Τα daily files είναι canonical. Τα rolling windows και το manifest είναι derived outputs. Το manifest ενημερώνεται μόνο μετά από επιτυχημένο validation όλων των παραγόμενων αρχείων.
 
-**Acceptance:** από 30 daily fixtures δημιουργούνται σωστά τα 7d και 30d datasets· το 7d window περιέχει μόνο τις τελευταίες 7 ημέρες· το 30d μόνο τις τελευταίες 30· το manifest δείχνει τα σωστά paths και timestamps.
+Τα canonical `data/daily/*.json` διατηρούνται για τις τελευταίες 30 ημερολογιακές ημέρες UTC. Το `event_registry.json` διατηρεί compact event metadata/IDs πέρα από το 30ήμερο χωρίς να κρατά ολόκληρα άρθρα. Τα παλαιότερα registry entries μπορούν να γίνουν `inactive`, αλλά δεν διαγράφονται αυτόματα στο MVP v1.
+
+**Acceptance:** από 30 daily fixtures δημιουργούνται σωστά τα 7d και 30d datasets· το 7d window περιέχει μόνο τις τελευταίες 7 ημέρες· το 30d περιέχει μόνο τις τελευταίες 30 ημερολογιακές ημέρες UTC· τα daily αρχεία πέρα από τις τελευταίες 30 αφαιρούνται από canonical data χωρίς να διαγράφεται το compact event registry· το manifest δείχνει τα σωστά paths και timestamps.
 
 ### FR-10 — Frontend data loading
 
@@ -189,6 +193,10 @@ Click σε χώρα ή επιλογή της από search εμφανίζει τ
 
 Η 3D globe απεικονίζει country polygons, category styling, highlights και arcs σύμφωνα με τον κανόνα 2–4 χωρών.
 
+Η εφαρμογή χρησιμοποιεί pinned Natural Earth `Admin 0 – Countries`, έκδοση `5.1.1`, scale `110m`. Το `XK` χρησιμοποιείται ως Kosovo alias μόνο αν υπάρχει αντίστοιχο feature στο pinned dataset. Οι `EU` και `INT` είναι special entities χωρίς polygon. Η πολιτική απεικόνισης ακολουθεί το default de-facto representation του pinned dataset χωρίς χειροκίνητη αλλαγή συνόρων ανά event.
+
+Όταν WebGL δεν υποστηρίζεται ή αποτυγχάνει, η εφαρμογή χρησιμοποιεί λειτουργικό list-first fallback με country search/selection. Δεν υλοποιείται δεύτερος πλήρης 2D map engine στο MVP.
+
 **Acceptance:** ένα event με 1 χώρα τονίζει μόνο τη χώρα· event με 2–4 χώρες τονίζει όλες και δημιουργεί arcs από primary country· event με >4 χώρες δεν δημιουργεί arcs· GLOBAL και ειδικές οντότητες δεν εμφανίζονται ως ανύπαρκτα country polygons.
 
 ### FR-13 — Transparency
@@ -196,6 +204,8 @@ Click σε χώρα ή επιλογή της από search εμφανίζει τ
 Η εφαρμογή εμφανίζει last updated/data freshness και εξηγεί πηγές, AI limits, importance/reliability semantics και γνωστούς περιορισμούς.
 
 **Acceptance:** η σελίδα How it works περιέχει τις εγκεκριμένες περιγραφές των status και δεν παρουσιάζει `CONFIRMED` ως εγγύηση αλήθειας.
+
+Η προτεινόμενη importance formula και τα reliability precedence rules στο D-05/D-06 παραμένουν PROVISIONAL μέχρι fixture validation και ρητή έγκριση. Δεν παρουσιάζονται ως επιστημονικά αποδεδειγμένα thresholds.
 
 ### FR-14 — Security
 
@@ -241,6 +251,7 @@ Click σε χώρα ή επιλογή της από search εμφανίζει τ
 - Καμία μυστική πληροφορία στο frontend.
 - Επαναληψιμότητα και idempotency.
 - Απόρριψη μη έγκυρου AI enrichment χωρίς απώλεια raw article.
+- Μηδενική πραγματική χρέωση LLM σύμφωνα με D-13 μέχρι explicit owner approval για paid usage. Σε quota failure σταματά το AI stage, διατηρούνται τα raw inputs και δεν δημοσιεύεται partial/invalid window.
 
 ## 9. Definition of MVP complete
 
@@ -251,11 +262,12 @@ Click σε χώρα ή επιλογή της από search εμφανίζει τ
 Αναλυτικά στο `docs/DECISIONS.md`. Τα βασικά blockers είναι:
 
 - Τελικός LLM provider/model μετά από benchmark.
-- Ακριβής πολιτική source independence και source registry schema.
-- Importance formula και reliability precedence.
-- Exact retention interpretation.
-- GeoJSON version/scale και contested-border policy.
-- Public/private repository και τελική ροή Pages deployment.
+- Τελικό source whitelist και ownership/syndication relationships.
+- GDELT live limits/query behavior.
+- Προσωρινή importance formula και reliability precedence μετά από fixture validation.
+- Επιβεβαίωση LLM quotas/cost ceiling.
+
+Οι D-04, D-07, D-08, D-09, D-10, D-11, D-12 και D-14 είναι locked baseline και δεν είναι blockers.
 
 ## Handoff Context
 
@@ -288,12 +300,11 @@ Click σε χώρα ή επιλογή της από search εμφανίζει τ
   "implementation_started": false,
   "blocking_decisions": [
     "llm_provider_and_model",
-    "source_independence_registry",
+    "final_source_whitelist",
+    "gdelt_live_query_limits",
     "importance_formula",
     "reliability_precedence",
-    "retention_policy",
-    "geojson_and_disputed_borders_policy",
-    "repository_visibility_and_pages_deployment"
+    "llm_quota_and_cost"
   ]
 }
 ```

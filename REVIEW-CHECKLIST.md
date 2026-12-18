@@ -8,6 +8,15 @@
 - [ ] Τα αρχεία που θα αλλάξουν συμφωνούν με το εγκεκριμένο plan.
 - [ ] Δεν προστέθηκαν non-goals ή μη εγκεκριμένες dependencies.
 - [ ] Όλες οι σχετικές αποφάσεις στο `docs/DECISIONS.md` είναι κλεισμένες.
+- [ ] Οι DECIDED αποφάσεις δεν εμφανίζονται ως pending· οι PROVISIONAL/OPEN/BLOCKING δεν παρουσιάζονται ως final.
+- [ ] Τελικό source whitelist/ownership δεν επινοήθηκε (D-02).
+- [ ] D-04 source metadata schema ταιριάζει με το approved enum.
+- [ ] D-07 retention κρατά 30 UTC days και compact registry metadata.
+- [ ] D-08/D-09 Natural Earth 5.1.1 / 110m και XK/EU/INT mapping έχουν περάσει τα fixtures.
+- [ ] D-11 public repository και D-12 same-workflow deployment είναι συμβατά με το phase scope.
+- [ ] D-13 δεν επιτρέπει paid fallback ή partial window publishing σε quota failure.
+- [ ] Το 20% pipeline-failure threshold παραμένει PROVISIONAL και δεν γίνεται production rule.
+- [ ] Η exact cron/UTC schedule παραμένει OPEN μέχρι Phase 8.
 
 ## Data integrity
 
