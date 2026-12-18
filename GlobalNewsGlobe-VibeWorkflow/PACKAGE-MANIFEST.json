@@ -1,0 +1,21 @@
+{
+  "project": "Global News Globe",
+  "created": "2026-12-18",
+  "status": "documentation_only",
+  "files": [
+    "AGENTS.md",
+    "MEMORY.md",
+    "README.md",
+    "REVIEW-CHECKLIST.md",
+    "agent_docs/project_brief.md",
+    "agent_docs/tech_stack.md",
+    "agent_docs/testing.md",
+    "docs/BUILD_PLAN-GlobalNewsGlobe.md",
+    "docs/DECISIONS.md",
+    "docs/NEXT_STEP_PROMPT.md",
+    "docs/PRD-GlobalNewsGlobe-MVP.md",
+    "docs/TechDesign-GlobalNewsGlobe-MVP.md",
+    "docs/research-GlobalNewsGlobe.md"
+  ],
+  "implementation_started": false
+}
