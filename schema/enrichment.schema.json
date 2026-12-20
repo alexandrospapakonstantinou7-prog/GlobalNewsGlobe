@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schema/enrichment.schema.json",
+  "title": "Article enrichment",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "article_id",
+    "category",
+    "gist",
+    "primary_country",
+    "involved_countries",
+    "geo_scope",
+    "attribution",
+    "event_id",
+    "evidence",
+    "summary_basis",
+    "context_level"
+  ],
+  "properties": {
+    "article_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+    "category": {
+      "type": "string",
+      "enum": [
+        "POLITICS",
+        "GEOPOLITICS_DEFENSE",
+        "ECONOMY_MARKETS",
+        "ENERGY",
+        "TECHNOLOGY",
+        "CLIMATE_ENVIRONMENT",
+        "SOCIETY",
+        "OTHER"
+      ]
+    },
+    "gist": {"type": "string", "maxLength": 500},
+    "primary_country": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"},
+    "involved_countries": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[A-Z]{2}$"},
+      "uniqueItems": true
+    },
+    "geo_scope": {
+      "type": "string",
+      "enum": ["LOCAL", "BILATERAL", "REGIONAL", "GLOBAL"]
+    },
+    "attribution": {
+      "type": "string",
+      "enum": ["FACT", "CLAIM", "OPINION"]
+    },
+    "event_id": {"type": ["string", "null"]},
+    "evidence": {"type": "string", "minLength": 1},
+    "summary_basis": {
+      "type": "string",
+      "enum": ["TITLE_ONLY", "RSS_DESCRIPTION", "ARTICLE_CONTENT"]
+    },
+    "context_level": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH"]
+    }
+  }
+}

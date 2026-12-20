@@ -1,7 +1,7 @@
 {
   "project": "Global News Globe",
   "created": "2026-12-18",
-  "status": "documentation_only",
+  "status": "phase0_local_verification",
   "files": [
     "AGENTS.md",
     "MEMORY.md",
@@ -15,7 +15,41 @@
     "docs/NEXT_STEP_PROMPT.md",
     "docs/PRD-GlobalNewsGlobe-MVP.md",
     "docs/TechDesign-GlobalNewsGlobe-MVP.md",
-    "docs/research-GlobalNewsGlobe.md"
+    "docs/research-GlobalNewsGlobe.md",
+    ".github/workflows/ci.yml",
+    ".gitignore",
+    "config/config.json",
+    "config/sources.json",
+    "pipeline/__init__.py",
+    "pyproject.toml",
+    "schema/article.schema.json",
+    "schema/daily.schema.json",
+    "schema/enrichment.schema.json",
+    "schema/event_registry.schema.json",
+    "schema/source.schema.json",
+    "tests/test_schema_contracts.py",
+    "web/eslint.config.js",
+    "web/index.html",
+    "web/package.json",
+    "web/package-lock.json",
+    "web/src/main.js",
+    "web/src/styles.css",
+    "web/tests/smoke.test.js",
+    "web/vite.config.js"
   ],
-  "implementation_started": false
+  "implementation_started": false,
+  "phase0": {
+    "status": "implemented_locally_verified",
+    "python_tests": "14 passed",
+    "ruff_check": "passed",
+    "ruff_format_check": "passed",
+    "frontend_tests": "2 passed",
+    "frontend_lint": "passed",
+    "frontend_build": "passed",
+    "npm_audit": "0 vulnerabilities",
+    "clean_copy_install": "passed",
+    "node_version_verified": "22.24.0",
+    "ci_workflow_not_executed_locally": true,
+    "later_phase_started": false
+  }
 }

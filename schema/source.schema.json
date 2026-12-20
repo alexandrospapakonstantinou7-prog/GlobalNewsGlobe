@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schema/source.schema.json",
+  "title": "Global News Globe source configuration",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["sources"],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "enabled",
+          "source_class",
+          "region",
+          "rss_url",
+          "ownership_group",
+          "syndication_group",
+          "classification_note",
+          "reviewed_at"
+        ],
+        "properties": {
+          "domain": {"type": "string", "minLength": 1},
+          "enabled": {"type": "boolean"},
+          "source_class": {
+            "type": "string",
+            "enum": ["INDEPENDENT", "STATE_MEDIA", "WIRE", "UNKNOWN"]
+          },
+          "region": {"type": "string", "minLength": 1},
+          "rss_url": {"type": ["string", "null"]},
+          "ownership_group": {"type": ["string", "null"]},
+          "syndication_group": {"type": ["string", "null"]},
+          "classification_note": {"type": "string"},
+          "reviewed_at": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schema/daily.schema.json",
+  "title": "Daily canonical data",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "run", "articles", "enrichment"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "started_at",
+        "finished_at",
+        "model_id",
+        "prompt_version",
+        "schema_version",
+        "article_count",
+        "enriched_count",
+        "rejected_count",
+        "failed_batches",
+        "status"
+      ],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "started_at": {"type": "string", "format": "date-time"},
+        "finished_at": {"type": "string", "format": "date-time"},
+        "model_id": {"type": "string", "minLength": 1},
+        "prompt_version": {"type": "string", "minLength": 1},
+        "schema_version": {"const": "1.0"},
+        "article_count": {"type": "integer", "minimum": 0},
+        "enriched_count": {"type": "integer", "minimum": 0},
+        "rejected_count": {"type": "integer", "minimum": 0},
+        "failed_batches": {"type": "integer", "minimum": 0},
+        "status": {"type": "string", "enum": ["success", "degraded", "failed"]}
+      }
+    },
+    "articles": {"type": "array"},
+    "enrichment": {"type": "array"}
+  }
+}

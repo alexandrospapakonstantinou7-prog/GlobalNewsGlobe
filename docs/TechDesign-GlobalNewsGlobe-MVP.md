@@ -363,7 +363,9 @@ RSS matching γίνεται με normalized URL. RSS-only entries δεν εισ�
 ```python
 class LLMProvider(Protocol):
     def enrich_articles(self, articles: list[ArticleInput]) -> list[ArticleEnrichment]: ...
-    def match_event(self, article: ArticleInput, candidates: list[EventCandidate]) -> EventMatchDecision: ...
+    def match_event(
+        self, article: ArticleInput, candidates: list[EventCandidate]
+    ) -> EventMatchDecision: ...
 ```
 
 Ο provider adapter αναλαμβάνει authentication, request serialization, timeout, provider-specific structured output και token usage. Τα retries orchestration και validation παραμένουν σε κοινό pipeline layer.
