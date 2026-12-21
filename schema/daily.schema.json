@@ -20,6 +20,9 @@
         "article_count",
         "enriched_count",
         "rejected_count",
+        "rejections",
+        "excluded_count",
+        "exclusions",
         "failed_batches",
         "status"
       ],
@@ -33,11 +36,47 @@
         "article_count": {"type": "integer", "minimum": 0},
         "enriched_count": {"type": "integer", "minimum": 0},
         "rejected_count": {"type": "integer", "minimum": 0},
+        "rejections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["article_id", "reason"],
+            "properties": {
+              "article_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+              "reason": {"const": "invalid_enrichment"}
+            }
+          }
+        },
+        "excluded_count": {"type": "integer", "minimum": 0},
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["article_id", "reason"],
+            "properties": {
+              "article_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+              "reason": {
+                "enum": [
+                  "missing_verified_publication_timestamp",
+                  "invalid_verified_publication_timestamp"
+                ]
+              }
+            }
+          }
+        },
         "failed_batches": {"type": "integer", "minimum": 0},
         "status": {"type": "string", "enum": ["success", "degraded", "failed"]}
       }
     },
-    "articles": {"type": "array"},
-    "enrichment": {"type": "array"}
+    "articles": {
+      "type": "array",
+      "items": {"$ref": "article.schema.json"}
+    },
+    "enrichment": {
+      "type": "array",
+      "items": {"$ref": "enrichment.schema.json"}
+    }
   }
 }

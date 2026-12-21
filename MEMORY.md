@@ -1,7 +1,7 @@
 # MEMORY — Global News Globe
 
-**Last updated:** 2026-12-20
-**Project state:** Phase 0 repository foundation implemented and locally verified; implementation of later phases not started.
+**Last updated:** 2026-12-21
+**Project state:** Phase 1 mock-based walking skeleton implemented and locally verified. Live GDELT acceptance remains blocked by unapproved query/request bounds and unresolved publication timestamp mapping. Phase 2 has not started.
 
 ## Current baseline
 
@@ -32,6 +32,8 @@
 - Persistent event registry with Python-generated IDs.
 - Daily JSON canonical; rolling windows/manifest derived.
 - Frontend reads static files only.
+- Publication timestamps are accepted only from verified, timezone-aware inputs; GDELT observation/seen time is never substituted.
+- Phase 1 uses deterministic fixture-based enrichment only and emits a browser-safe projection from canonical daily JSON.
 
 ## Blocking/open decisions
 
@@ -51,8 +53,9 @@ See `docs/DECISIONS.md`.
 - [x] Agent instructions and review checklist drafted.
 - [x] User review / decision lock. (Phase 0 plan approved.)
 - [x] Phase 0 repository bootstrap.
-- [ ] Phase 1 Walking Skeleton.
+- [x] Phase 1 fixture-based Walking Skeleton and local article-list preview.
+- [ ] Controlled live GDELT verification and publication timestamp field mapping (blocked; no live request executed).
 
 ## Immediate next step
 
-Phase 0 is complete locally. Verified: 14 Python tests, Ruff lint/format, 2 Vitest tests, frontend lint/build, clean-copy install, and zero npm audit vulnerabilities. D-01/D-02/D-03/D-05/D-06/D-13 remain unresolved in `docs/DECISIONS.md` and must not be assumed approved. Do not start Phase 1 until a separate plan receives explicit approval.
+Phase 1 fixture verification passed locally with Python 3.12.10 and Node.js 22.23.4: 30 Python tests, Ruff lint/format, 4 Vitest tests, frontend lint/build, and npm audit reported zero vulnerabilities. The fixture run produced 1 canonical article, 1 recorded exclusion, and 1 enrichment. The local browser preview rendered the expected list. Live GDELT was not executed. Before claiming Phase 1 fully complete or starting Phase 2, obtain owner approval for the exact live query/request bound and verify a real publication timestamp source; do not map GDELT `seendate` to `published_at`.

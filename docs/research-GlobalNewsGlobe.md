@@ -63,7 +63,7 @@
 - [Google AI Developers Forum — recommendation of Gemini 3.5 Flash-Lite for new projects](https://discuss.ai.google.dev/t/does-existing-gemini-2-5-flash-access-survive-a-billing-account-change/201155).
 - [Gemini API — Getting started and structured output](https://ai.google.dev/gemini-api/docs/get-started).
 
-**Σχεδιαστική συνέπεια:** δημιουργείται provider adapter και το `model_id` αποθηκεύεται σε config/metadata. Δεν επιτρέπεται η εξάρτηση όλης της εφαρμογής από ένα συγκεκριμένο model ID. Πριν από Phase 1 πρέπει να εκτελεστεί benchmark σε 30–50 χειροκίνητα επισημασμένα άρθρα.
+**Σχεδιαστική συνέπεια:** δημιουργείται provider adapter και το `model_id` αποθηκεύεται σε config/metadata. Δεν επιτρέπεται η εξάρτηση όλης της εφαρμογής από ένα συγκεκριμένο model ID. Owner-approved Phase 1 χρησιμοποιεί μόνο deterministic mock, επομένως provider/model benchmark δεν είναι προϋπόθεση για αυτό το slice. Benchmark απαιτείται πριν από πραγματική LLM provider integration.
 
 ### 3.3 Structured output
 
@@ -118,8 +118,9 @@
 
 | Θέμα | Γιατί παραμένει ανοικτό | Πότε πρέπει να κλείσει |
 |---|---|---|
-| LLM provider/model | Δεν έχει γίνει benchmark ούτε account-level quota check | Πριν από Phase 1 |
-| GDELT query limits | Το αρχικό όριο URL και τα max records δεν έχουν πειραματικά επιβεβαιωθεί | Phase 1 |
+| LLM provider/model | Δεν έχει γίνει benchmark ούτε account-level quota check | Πριν από real LLM integration |
+| GDELT query limits | Το αρχικό όριο URL και τα max records δεν έχουν πειραματικά επιβεβαιωθεί | Πριν από οποιοδήποτε approved live GDELT run |
+| GDELT publication timestamp | Δεν έχει επαληθευτεί response field που να είναι πραγματικό publication timestamp· το `seendate` δεν χρησιμοποιείται ως υποκατάστατο | Πριν από live-to-canonical acceptance |
 | Whitelist | Δεν έχει δοθεί τελικός κατάλογος domains/RSS URLs | Πριν από ολοκλήρωση Phase 2 |
 | Source independence | Το D-04 schema είναι DECIDED, αλλά το D-02 registry/relationships παραμένουν OPEN | Πριν από reliability scoring |
 | Importance formula | Το D-05 είναι PROVISIONAL και απαιτεί approved fixtures | Πριν από UI scoring |

@@ -6,9 +6,14 @@
     <title>Global News Globe</title>
   </head>
   <body>
-    <main>
-      <h1>Global News Globe</h1>
-      <p>Repository foundation</p>
+    <main class="page">
+      <header>
+        <p class="eyebrow">Global News Globe · Phase 1 preview</p>
+        <h1>Latest articles</h1>
+        <p>Articles with verified publication times, enriched with deterministic fixture data.</p>
+      </header>
+      <p id="status" role="status" aria-live="polite">Loading articles…</p>
+      <ol id="article-list" class="article-list" aria-label="Latest articles"></ol>
     </main>
     <script type="module" src="/src/main.js"></script>
   </body>

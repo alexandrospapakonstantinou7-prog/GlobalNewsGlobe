@@ -1,8 +1,8 @@
 # Global News Globe
 
-Global News Globe is a static, personal news-monitoring MVP. Phase 0 provides the
-repository foundation and schema contracts; it does not collect data or provide
-application features.
+Global News Globe is a static, personal news-monitoring MVP. Phase 1 provides a
+fixture-driven pipeline slice and a static article-list preview. Live GDELT
+execution and real LLM integration are not enabled in this phase.
 
 ## Project documents
 
@@ -51,7 +51,27 @@ python -m pip install -e ".[dev]"
 npm ci --prefix web
 ```
 
-## Phase 0 verification
+## Phase 1 fixture preview
+
+From the repository root, run the deterministic fixture pipeline and start the
+frontend preview:
+
+```powershell
+python -m pipeline.main --gdelt-fixture tests/fixtures/gdelt_response.json --mock-enrichment tests/fixtures/mock_enrichment.json --daily-output .phase1-output\daily.json --projection-output web\public\data\daily\latest.json
+npm run dev --prefix web -- --host 127.0.0.1
+```
+
+Open `http://127.0.0.1:5173` to inspect the generated list. The GDELT fixture contains separate test-only timestamp metadata; it does not
+establish which field, if any, in a live GDELT response is a publication
+timestamp. Records without a valid verified timestamp are excluded and their
+reason is stored in the daily run. GDELT `seendate` is never used as
+`published_at`.
+
+The fixture command makes no network requests and requires no API key. Live
+GDELT execution remains blocked until the exact query and request bound are
+approved and the publication timestamp source is verified.
+
+## Verification
 
 Run these commands from the repository root:
 

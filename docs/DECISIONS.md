@@ -34,6 +34,16 @@
 - **Pipeline failure threshold:** **PROVISIONAL**. Το 20% παραμένει αρχική candidate τιμή μόνο για αξιολόγηση με πραγματικά pipeline results. Δεν δημιουργείται production acceptance rule ή final decision ID μέχρι να υπάρξουν evidential fixtures/run results.
 - **Cron/UTC schedule:** **OPEN**. Η baseline απαίτηση παραμένει ενημέρωση μία φορά ανά 24 ώρες. Η exact cron expression και η ώρα εκτέλεσης αποφασίζονται στο Phase 8 και πρέπει να παραμείνουν configurable.
 
+## Owner-approved Phase 1 implementation constraints — 2026-12-21
+
+- URL normalization lowercases the hostname, removes fragments and default HTTP/HTTPS ports, and removes `utm_*` parameters case-insensitively plus `gclid` and `fbclid`. Other query parameters and the original raw URL are preserved. `article_id` is SHA-256 of the normalized URL.
+- Only verified publication timestamps are accepted. GDELT observation/seen timestamps are never substituted. Missing publication timestamps exclude the article from canonical daily articles and require an exclusion reason in run metadata. The GDELT publication timestamp field mapping remains unresolved.
+- A browser-safe projection is generated from canonical daily JSON. It contains only the fields needed by the Phase 1 list and excludes raw descriptions and internal fields.
+- Phase 1 enrichment uses only a deterministic mock. No provider, API key, or paid dependency is approved.
+- The GDELT collector is parameterized for a single query with no assumed production query, publisher restriction, or request bound. Live execution remains blocked until the owner approves the exact query and bound.
+
+These decisions do not close D-01, D-02, D-03, or D-13 and do not approve any GDELT timestamp mapping.
+
 ## Τι παραμένει blocker πριν από τις επόμενες φάσεις
 
 1. **D-01:** ολοκλήρωση benchmark και επιλογή πραγματικού model ID.

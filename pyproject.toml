@@ -21,8 +21,8 @@ dev = [
   "ruff>=0.8,<1",
 ]
 
-[tool.setuptools]
-packages = ["pipeline"]
+[tool.setuptools.packages.find]
+include = ["pipeline", "pipeline.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

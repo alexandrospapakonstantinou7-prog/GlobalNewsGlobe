@@ -5,6 +5,8 @@ __pycache__/
 .ruff_cache/
 node_modules/
 web/dist/
+/web/public/data/daily/latest.json
+.phase1-output/
 coverage/
 .env
 .env.*

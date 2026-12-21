@@ -133,6 +133,8 @@
 
 **Acceptance:** κανένα generated URL δεν υπερβαίνει το ρυθμισμένο όριο· όλα τα query chunks εκτελούνται ή καταγράφουν με σαφήνεια την αποτυχία τους· η συγχώνευση αποτελεσμάτων δεν χάνει source metadata.
 
+Για το Phase 1 υλοποιείται parameterized single-query collector χωρίς production defaults για query settings, publisher restrictions ή request limits. Live GDELT execution παραμένει blocked μέχρι να εγκριθούν ρητά το query και το request bound.
+
 ### FR-03 — RSS enrichment
 
 RSS entries δεν δημιουργούν νέα άρθρα. Μόνο προσθέτουν περιγραφή σε GDELT article με matching normalized URL.
@@ -141,9 +143,11 @@ RSS entries δεν δημιουργούν νέα άρθρα. Μόνο προσθ
 
 ### FR-04 — Normalization and deduplication
 
-Το αρχικό URL διατηρείται. Το normalized URL αφαιρεί μόνο ασφαλή tracking parameters. Το `article_id` είναι deterministic SHA-256 hash του normalized URL. Publication timestamps αποθηκεύονται σε UTC.
+Το αρχικό URL διατηρείται αμετάβλητο. Το normalized URL κάνει lowercase μόνο στο hostname, αφαιρεί fragments και default HTTP/HTTPS ports, και αφαιρεί `utm_*` parameters case-insensitively, `gclid` και `fbclid`. Όλα τα υπόλοιπα query parameters διατηρούνται. Δεν εφαρμόζονται επιθετικοί μετασχηματισμοί. Το `article_id` είναι deterministic SHA-256 hash του normalized URL.
 
 **Acceptance:** ίδιο URL από δύο queries παράγει ένα article ID· επανεκτέλεση του ίδιου fixture δεν δημιουργεί νέα εγγραφή· διαφορετικό canonical URL δεν συγχωνεύεται χωρίς κανόνα.
+
+Publication timestamps αποθηκεύονται σε UTC μόνο όταν είναι verified, timezone-aware publication timestamps. GDELT observation/seen timestamps δεν χρησιμοποιούνται ως publication timestamps. Όταν το publication timestamp λείπει ή δεν είναι έγκυρο/verified, το άρθρο εξαιρείται από το canonical daily `articles` και το run καταγράφει το article ID μαζί με τον λόγο εξαίρεσης.
 
 ### FR-05 — AI enrichment
 

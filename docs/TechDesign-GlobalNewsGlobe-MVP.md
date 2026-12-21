@@ -230,6 +230,8 @@ global-news-globe/
 - `original_url` διατηρείται όπως παραλήφθηκε.
 - `normalized_url` χρησιμοποιείται μόνο για dedup/matching.
 - `article_id` = deterministic SHA-256 του normalized URL.
+- Η normalization κάνει lowercase το hostname, αφαιρεί fragment και default HTTP/HTTPS port, και αφαιρεί μόνο `utm_*` (case-insensitive), `gclid` και `fbclid`. Όλα τα άλλα query parameters διατηρούνται χωρίς αναδιάταξη ή επιθετική κανονικοποίηση.
+- Το `published_at` δέχεται μόνο verified, timezone-aware publication timestamps και κανονικοποιείται σε UTC. Το GDELT `seendate`/observation time δεν χρησιμοποιείται ως publication time. Χωρίς έγκυρο verified publication timestamp, το article record δεν μπαίνει στο canonical `articles`; το run αποθηκεύει μόνο το deterministic `article_id` και τον exclusion reason.
 - `source_country` είναι χώρα προέλευσης του μέσου και όχι event country.
 - Τα πεδία που μπορεί να απουσιάζουν είναι nullable, όχι guessed.
 
@@ -302,6 +304,19 @@ global-news-globe/
     "article_count": 120,
     "enriched_count": 116,
     "rejected_count": 4,
+    "rejections": [
+      {
+        "article_id": "sha256:<hex>",
+        "reason": "invalid_enrichment"
+      }
+    ],
+    "excluded_count": 1,
+    "exclusions": [
+      {
+        "article_id": "sha256:<hex>",
+        "reason": "missing_verified_publication_timestamp"
+      }
+    ],
     "failed_batches": 0,
     "status": "success"
   },
@@ -344,10 +359,12 @@ Browser-facing static GET resources:
 
 ### 5.1 GDELT adapter
 
-Input: query configuration (`domains`, region group, language, timespan, sort, limits).  
+Input: explicitly supplied single-query parameters (`query`, `max_records`, `sort`, `timespan`, `timeout`). No production values or publisher restrictions are assumed by the Phase 1 collector.
 Output: normalized list of raw candidate article records + collection metadata.
 
 Η raw GDELT response μεταφράζεται σε εσωτερικό `RawArticle` model στο adapter. Το υπόλοιπο pipeline δεν εξαρτάται από τα ακριβή field names του provider response.
+
+Το live response timestamp mapping δεν έχει επαληθευτεί. Ο adapter δεν μετατρέπει `seendate` σε `published_at`; χωρίς ανεξάρτητη verified timestamp input, το record εξαιρείται και καταγράφεται ο λόγος. Τα Phase 1 fixtures χρησιμοποιούν ξεχωριστά, ρητά fixture timestamp metadata και δεν τεκμηριώνουν GDELT API field mapping. Live GDELT εκτέλεση παραμένει blocked μέχρι owner approval του query/request bound και επαλήθευση timestamp source.
 
 ### 5.2 RSS adapter
 
@@ -370,7 +387,13 @@ class LLMProvider(Protocol):
 
 Ο provider adapter αναλαμβάνει authentication, request serialization, timeout, provider-specific structured output και token usage. Τα retries orchestration και validation παραμένουν σε κοινό pipeline layer.
 
-### 5.4 GitHub storage/deploy
+Στο Phase 1 υλοποιείται μόνο deterministic fixture-backed mock enrichment. Δεν προστίθεται provider SDK, API key ή πραγματική LLM κλήση.
+
+### 5.4 Phase 1 browser projection
+
+Το Phase 1 δημιουργεί το canonical daily JSON κάτω από `data/daily/` και από αυτό παράγει `web/public/data/daily/latest.json` για το τοπικό static preview. Η projection περιέχει μόνο `title`, `domain`, `published_at`, `gist`, `category` και `source_url`. Δεν περιλαμβάνει raw RSS descriptions, article IDs, normalized URLs ή run internals. Δεν αποτελεί rolling window, manifest ή production deployment artifact.
+
+### 5.5 GitHub storage/deploy
 
 - Checkout repository στο Actions runner.
 - Γράψιμο σε temporary/staging paths.
@@ -381,6 +404,10 @@ class LLMProvider(Protocol):
 - GitHub Pages deployment στο ίδιο workflow run, ώστε το deployment να μη βασίζεται σε νέο workflow triggered από `GITHUB_TOKEN` push.
 
 ## 6. Pipeline sequence
+
+### 6.1 Phase 1 implemented slice
+
+Fixture GDELT response → explicit verified-timestamp fixture metadata → conservative URL normalization/deduplication → deterministic mock enrichment → schema and evidence validation → canonical daily JSON and exclusion reasons → browser-safe list projection. The Phase 1 CLI exposes fixture execution only; live collection remains blocked.
 
 1. Load and validate config.
 2. Read active source whitelist.
@@ -422,7 +449,8 @@ class LLMProvider(Protocol):
 - `gist` maximum 25 words.
 
 ### Run-level
-- Total, enriched, rejected and failed-batch counters reconcile.
+- Total, enriched, rejected, excluded and failed-batch counters reconcile.
+- Excluded records are absent from canonical `articles`; each exclusion has a unique article ID and reason.
 - Configured failure ratio threshold remains undecided; 20% is documented only as a PROVISIONAL candidate.
 - If threshold is exceeded, run marked degraded/failed and manifest not advanced.
 

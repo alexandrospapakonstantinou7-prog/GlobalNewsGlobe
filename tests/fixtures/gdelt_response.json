@@ -1,0 +1,37 @@
+{
+  "response": {
+    "articles": [
+      {
+        "url": "https://NEWS.example:443/world/story?utm_source=feed&id=1#top",
+        "title": "Coastal agreement signed by two countries",
+        "domain": "news.example",
+        "language": "English",
+        "sourcecountry": "US",
+        "socialimage": "",
+        "seendate": "20261221T101500Z"
+      },
+      {
+        "url": "https://news.example/world/story?id=1&UTM_campaign=x",
+        "title": "Coastal agreement signed by two countries",
+        "domain": "news.example",
+        "language": "English",
+        "sourcecountry": "US",
+        "socialimage": "",
+        "seendate": "20261221T101600Z"
+      },
+      {
+        "url": "https://news.example/world/no-date?gclid=tracking",
+        "title": "A separate report with no verified publication time",
+        "domain": "news.example",
+        "language": "English",
+        "sourcecountry": "US",
+        "socialimage": "",
+        "seendate": "20261221T102000Z"
+      }
+    ]
+  },
+  "fixture_verified_publication_timestamps": {
+    "https://NEWS.example:443/world/story?utm_source=feed&id=1#top": "2026-12-21T10:00:00Z",
+    "https://news.example/world/story?id=1&UTM_campaign=x": "2026-12-21T10:00:00Z"
+  }
+}

@@ -32,7 +32,7 @@
         "OTHER"
       ]
     },
-    "gist": {"type": "string", "maxLength": 500},
+    "gist": {"type": "string", "minLength": 1, "maxLength": 500},
     "primary_country": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"},
     "involved_countries": {
       "type": "array",
@@ -47,7 +47,7 @@
       "type": "string",
       "enum": ["FACT", "CLAIM", "OPINION"]
     },
-    "event_id": {"type": ["string", "null"]},
+    "event_id": {"type": ["string", "null"], "minLength": 1},
     "evidence": {"type": "string", "minLength": 1},
     "summary_basis": {
       "type": "string",

@@ -1,0 +1,14 @@
+{
+  "https://news.example/world/story?id=1": {
+    "category": "POLITICS",
+    "gist": "Two countries sign a coastal agreement.",
+    "primary_country": null,
+    "involved_countries": [],
+    "geo_scope": "BILATERAL",
+    "attribution": "FACT",
+    "event_id": null,
+    "evidence": "Coastal agreement signed by two countries",
+    "summary_basis": "TITLE_ONLY",
+    "context_level": "LOW"
+  }
+}

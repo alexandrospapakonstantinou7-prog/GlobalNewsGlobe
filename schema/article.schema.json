@@ -21,7 +21,7 @@
     "article_id": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
     "original_url": {"type": "string", "format": "uri"},
     "normalized_url": {"type": "string", "format": "uri"},
-    "title": {"type": "string"},
+    "title": {"type": "string", "minLength": 1},
     "domain": {"type": "string", "minLength": 1},
     "source_country": {"type": ["string", "null"], "pattern": "^[A-Z]{2}$"},
     "language": {"type": "string", "pattern": "^[a-z]{2,3}$"},

@@ -1,15 +1,77 @@
 :root {
+  color: #192b3a;
+  background: #f4f7f8;
   font-family: system-ui, sans-serif;
-  color: #172033;
-  background: #f7f9fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
 
 body {
   margin: 0;
 }
 
-main {
-  max-width: 48rem;
+main.page {
+  max-width: 52rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 2.5rem 1.25rem;
+}
+
+header {
+  margin-bottom: 2rem;
+}
+
+h1 {
+  margin: 0.25rem 0 0.75rem;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.eyebrow {
+  color: #476c7a;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+#status {
+  color: #47606b;
+}
+
+.article-list {
+  display: grid;
+  gap: 1rem;
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+
+.article-list li {
+  border: 1px solid #d5e0e4;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1.25rem;
+}
+
+.article-list h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+}
+
+.article-list p {
+  line-height: 1.5;
+}
+
+.article-list a {
+  color: #075a70;
+  font-weight: 700;
+}
+
+@media (max-width: 36rem) {
+  main.page {
+    padding: 1.5rem 1rem;
+  }
+
+  .article-list li {
+    padding: 1rem;
+  }
 }
